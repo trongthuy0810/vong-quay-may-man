@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vòng Quay May Mắn - Hội Duyên Hà</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #8e6ce8, #5b46d6, #3d2fa8);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #333;
+      overflow-x: hidden;
+    }
+
+    .main-title {
+      color: #ffeb3b;
+      font-size: 34px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-align: center;
+      margin-bottom: 24px;
+      text-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), 0 0 20px rgba(255, 235, 59, 0.4);
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1220px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    /* --- VÒNG QUAY --- */
+    .wheel-section {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      min-width: 340px;
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      width: 460px;
+      height: 460px;
+      max-width: 90vw;
+      max-height: 90vw;
+    }
+
+    canvas#wheel {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.35));
+    }
+
+    #spin-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #2b90d9, #1d6fa5);
+      border: 6px solid #ffffff;
+      color: #fff;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+      transition: transform 0.15s ease, background 0.2s;
+      z-index: 5;
+    }
+
+    #spin-btn:hover {
+      background: linear-gradient(145deg, #3498db, #217dbb);
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    #spin-btn:active {
+      transform: translate(-50%, -50%) scale(0.96);
+    }
+
+    .pointer {
+      position: absolute;
+      top: 50%;
+      right: -14px;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 18px solid transparent;
+      border-bottom: 18px solid transparent;
+      border-right: 34px solid #e74c3c;
+      filter: drop-shadow(-3px 3px 4px rgba(0, 0, 0, 0.4));
+      z-index: 6;
+    }
+
+    /* --- KHUNG DANH SÁCH & ĐIỀU KHIỂN --- */
+    .control-section {
+      flex: 1;
+      min-width: 320px;
+      max-width: 450px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .list-box {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+    }
+
+    .list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .list-header h2 {
+      font-size: 20px;
+      color: #222;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-reset-top {
+      background: #34495e;
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .btn-reset-top:hover {
+      background: #2c3e50;
+      transform: translateY(-1px);
+    }
+
+    .btn-stats {
+      background: linear-gradient(135deg, #f39c12, #e67e22);
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(230, 126, 34, 0.4);
+      transition: transform 0.15s;
+    }
+
+    .btn-stats:hover {
+      transform: translateY(-1px);
+    }
+
+    textarea#items-input {
+      width: 100%;
+      height: 290px;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 15px;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea#items-input:focus {
+      border-color: #3498db;
+    }
+
+    .presets-area {
+      color: #fff;
+    }
+
+    .presets-area p {
+      font-weight: 600;
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .value-selector-box {
+      display: flex;
+      align-items: center;
+      background: #16a085;
+      border-radius: 8px;
+      padding: 4px 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .value-selector-box label {
+      font-weight: bold;
+      font-size: 14px;
+      margin-right: 8px;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    select#prize-value {
+      background: #ffffff;
+      color: #111;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .preset-btn {
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .preset-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-reward {
+      background: linear-gradient(135deg, #2980b9, #1f6391);
+    }
+
+    /* --- KHU VỰC LOGO / HUY HIỆU HỘI DUYÊN HÀ --- */
+    .mascot-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 270px;
+      gap: 12px;
+    }
+
+    .logo-frame {
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      border: 4px solid #ffd700;
+      background: rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .logo-frame:hover {
+      transform: scale(1.03);
+      box-shadow: 0 12px 32px rgba(255, 215, 0, 0.45);
+    }
+
+    .logo-frame img, .logo-frame svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .logo-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-logo-action {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-logo-action:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    /* --- POPUP CHUNG --- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #fff;
+      padding: 26px 30px;
+      border-radius: 16px;
+      text-align: center;
+      max-width: 460px;
+      width: 100%;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+      animation: popIn 0.25s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-box h3 {
+      color: #444;
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .modal-box .winner-text {
+      font-size: 28px;
+      font-weight: 800;
+      color: #e74c3c;
+      margin: 12px 0 6px;
+      word-break: break-word;
+    }
+
+    .modal-box .winner-prize {
+      font-size: 20px;
+      font-weight: bold;
+      color: #16a085;
+      margin-bottom: 22px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .modal-actions button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn-close { background: #bdc3c7; color: #2c3e50; }
+    .btn-congrats { background: linear-gradient(135deg, #27ae60, #1e8449); color: #fff; }
+    .btn-clear-history { background: #c0392b; color: #fff; }
+
+    /* Bảng thống kê */
+    .stats-summary-card {
+      background: #fff8e1;
+      border: 2px solid #f1c40f;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 12px 0;
+      font-size: 15px;
+      color: #333;
+    }
+
+    .stats-list {
+      max-height: 290px;
+      overflow-y: auto;
+      text-align: left;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stats-item {
+      display: flex;
+      flex-direction: column;
+      padding: 10px 14px;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 14px;
+      gap: 4px;
+    }
+
+    .stats-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stats-item:last-child {
+      border-bottom: none;
+    }
+
+    .stats-item.top-winner {
+      background: #fff3cd;
+      font-weight: bold;
+    }
+
+    .badge-money {
+      background: #16a085;
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .stats-detail-sub {
+      font-size: 12px;
+      color: #666;
+      font-weight: normal;
+    }
+
+    @media (max-width: 980px) {
+      .main-title { font-size: 26px; margin-bottom: 16px; }
+      .app-container { flex-direction: column; }
+      .mascot-section { order: -1; }
+      .logo-frame { width: 170px; height: 170px; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1 class="main-title">VÒNG QUAY MAY MẮN</h1>
+
+  <div class="app-container">
+    <!-- 1. VÒNG QUAY -->
+    <div class="wheel-section">
+      <div class="wheel-wrapper">
+        <canvas id="wheel" width="500" height="500"></canvas>
+        <button id="spin-btn">Quay</button>
+        <div class="pointer"></div>
+      </div>
+    </div>
+
+    <!-- 2. KHUNG DANH SÁCH & CHỌN GIÁ TRỊ -->
+    <div class="control-section">
+      <div class="list-box">
+        <div class="list-header">
+          <h2>Danh sách</h2>
+          <div class="header-actions">
+            <button class="btn-reset-top" onclick="resetNewSession()" title="Làm mới kết quả từ đầu">🔄 Vòng quay mới</button>
+            <button class="btn-stats" onclick="openStatsModal()">🏆 Kết quả (<span id="total-spins-badge">0</span>)</button>
+          </div>
+        </div>
+        <textarea id="items-input" placeholder="Nhập mỗi lựa chọn trên một dòng...">Nguyễn Tấn Hưng
+Nguyễn Xuân Phương
+Đinh Nhật Minh
+Nguyễn Ngọc Diệu
+Đặng Đình Ngọc
+Lê Hoàng Phương
+Trần Quốc Nguyên
+Nguyễn Thành Minh
+Tăng Tấn Thạch
+Nguyễn Viết Tiến
+Phan Trọng Thủy
+Đàm Đình Cường
+Nguyễn Xuân Thọ
+Đồng Trinh Bảo
+Hồ Nhật Thành</textarea>
+      </div>
+
+      <div class="presets-area">
+        <p id="current-topic">Mệnh giá đang chọn: <span id="selected-money-label">10.000vnđ</span></p>
+        <div class="control-row">
+          <div class="value-selector-box">
+            <label for="prize-value">Giá trị:</label>
+            <select id="prize-value" onchange="updateSelectedMoneyLabel()">
+              <option value="10000">10.000vnđ</option>
+              <option value="20000">20.000vnđ</option>
+              <option value="50000">50.000vnđ</option>
+              <option value="100000">100.000vnđ</option>
+              <option value="200000">200.000vnđ</option>
+              <option value="500000">500.000vnđ</option>
+            </select>
+          </div>
+          <button class="preset-btn btn-reward" onclick="openRewardModal()">💰 Phần thưởng</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. HUY HIỆU HỘI DUYÊN HÀ MẶC ĐỊNH + CHỌN ẢNH / NHẠC -->
+    <div class="mascot-section">
+      <input type="file" id="logo-file-input" accept="image/*" style="display:none" />
+      <div class="logo-frame" id="logo-frame" onclick="triggerLogoUpload()" title="Nhấn để thay đổi logo hoặc ảnh nhân vật">
+        <svg id="default-emblem" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="bgGrad" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="#ff758c"/>
+              <stop offset="55%" stop-color="#ff4b6e"/>
+              <stop offset="100%" stop-color="#6a11cb"/>
+            </radialGradient>
+            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fff3a1"/>
+              <stop offset="50%" stop-color="#ffd700"/>
+              <stop offset="100%" stop-color="#d48806"/>
+            </linearGradient>
+            <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.35"/>
+            </filter>
+          </defs>
+          <!-- Nền tròn rực rỡ -->
+          <circle cx="150" cy="150" r="146" fill="url(#bgGrad)" stroke="url(#goldGrad)" stroke-width="8"/>
+          <circle cx="150" cy="150" r="132" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="6,6" opacity="0.7"/>
+          
+          <!-- Tia sáng tỏa ra -->
+          <g opacity="0.15" fill="#ffffff">
+            <polygon points="150,150 130,15 170,15"/>
+            <polygon points="150,150 255,60 275,95"/>
+            <polygon points="150,150 275,205 255,240"/>
+            <polygon points="150,150 170,285 130,285"/>
+            <polygon points="150,150 45,240 25,205"/>
+            <polygon points="150,150 25,95 45,60"/>
+          </g>
+
+          <!-- Vương miện phía trên -->
+          <g transform="translate(150, 78)" filter="url(#dropShadow)">
+            <path d="M-42,18 L-50,-16 L-20,2 L0,-26 L20,2 L50,-16 L42,18 Z" fill="url(#goldGrad)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="-42" y="21" width="84" height="9" rx="4" fill="url(#goldGrad)" stroke="#ffffff" stroke-width="2"/>
+            <circle cx="-50" cy="-19" r="5" fill="#fff"/>
+            <circle cx="0" cy="-30" r="6" fill="#fff"/>
+            <circle cx="50" cy="-19" r="5" fill="#fff"/>
+          </g>
+
+          <!-- Dải ruy băng trung tâm -->
+          <g filter="url(#dropShadow)">
+            <path d="M22,135 Q150,122 278,135 L268,188 Q150,175 32,188 Z" fill="url(#goldGrad)" stroke="#ffffff" stroke-width="3"/>
+          </g>
+
+          <!-- Chữ HỘI DUYÊN HÀ -->
+          <text x="150" y="167" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-weight="900" font-size="25" fill="#7a1c00" letter-spacing="1">HỘI DUYÊN HÀ</text>
+
+          <!-- Dòng chữ phụ & ngôi sao -->
+          <text x="150" y="218" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-weight="bold" font-size="14" fill="#ffffff" letter-spacing="0.5">★ CHÚC BẠN MAY MẮN ★</text>
+          
+          <!-- Hoa văn lấp lánh -->
+          <path d="M62,102 L65,110 L73,113 L65,116 L62,124 L59,116 L51,113 L59,110 Z" fill="#fff3a1"/>
+          <path d="M238,102 L241,110 L249,113 L241,116 L238,124 L235,116 L227,113 L235,110 Z" fill="#fff3a1"/>
+          <path d="M68,200 L70,206 L76,208 L70,210 L68,216 L66,210 L60,208 L66,206 Z" fill="#fff3a1"/>
+          <path d="M232,200 L234,206 L240,208 L234,210 L232,216 L230,210 L224,208 L230,206 Z" fill="#fff3a1"/>
+        </svg>
+        <img id="logo-preview" src="" alt="Logo tùy chỉnh" style="display:none;" />
+      </div>
+      <div class="logo-actions">
+        <button class="btn-logo-action" onclick="triggerLogoUpload()">🖼️ Đổi ảnh</button>
+        <button class="btn-logo-action" id="btn-reset-emblem" onclick="resetToDefaultEmblem()" style="display:none;">🏅 Mặc định</button>
+        <button class="btn-logo-action" id="btn-toggle-music" onclick="toggleMusic()">🔊 Nhạc: Bật</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP THÔNG BÁO KẾT QUẢ LƯỢT QUAY -->
+  <div class="modal-overlay" id="result-modal">
+    <div class="modal-box">
+      <h3>🎉 Kết quả lượt quay 🎉</h3>
+      <div class="winner-text" id="winner-name">---</div>
+      <div class="winner-prize" id="winner-prize-text">+ 10.000vnđ</div>
+      <div class="modal-actions">
+        <button class="btn-close" onclick="closeModal()">Đóng</button>
+        <button class="btn-congrats" onclick="closeModal()">🎊 Chúc mừng bạn</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP THỐNG KÊ SỐ LẦN TRÚNG (NÚT KẾT QUẢ) -->
+  <div class="modal-overlay" id="stats-modal">
+    <div class="modal-box">
+      <h3>🏆 Thống Kê Số Lần Trúng</h3>
+      <div class="stats-summary-card" id="top-winner-summary">
+        Chưa có dữ liệu quay nào.
+      </div>
+      <div class="stats-list" id="stats-list-container"></div>
+      <div class="modal-actions">
+        <button class="btn-close" onclick="closeStatsModal()">Đóng</button>
+        <button class="btn-clear-history" onclick="resetNewSession()">Xóa lịch sử</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP TỔNG KẾT TIỀN THƯỞNG (NÚT PHẦN THƯỞNG) -->
+  <div class="modal-overlay" id="reward-modal">
+    <div class="modal-box">
+      <h3>💰 Tổng Kết Tiền Phần Thưởng</h3>
+      <div class="stats-summary-card" id="top-money-summary">
+        Chưa có dữ liệu phần thưởng nào.
+      </div>
+      <div class="stats-list" id="reward-list-container"></div>
+      <div class="modal-actions">
+        <button class="btn-close" onclick="closeRewardModal()">Đóng</button>
+        <button class="btn-clear-history" onclick="resetNewSession()">Làm mới từ đầu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('wheel');
+    const ctx = canvas.getContext('2d');
+    const itemsInput = document.getElementById('items-input');
+    const spinBtn = document.getElementById('spin-btn');
+    const modal = document.getElementById('result-modal');
+    const statsModal = document.getElementById('stats-modal');
+    const rewardModal = document.getElementById('reward-modal');
+    const winnerNameEl = document.getElementById('winner-name');
+    const winnerPrizeTextEl = document.getElementById('winner-prize-text');
+    const totalSpinsBadge = document.getElementById('total-spins-badge');
+    const prizeSelect = document.getElementById('prize-value');
+    const selectedMoneyLabel = document.getElementById('selected-money-label');
+
+    // Các phần tử Logo & Nhạc
+    const logoFileInput = document.getElementById('logo-file-input');
+    const defaultEmblem = document.getElementById('default-emblem');
+    const logoPreview = document.getElementById('logo-preview');
+    const btnResetEmblem = document.getElementById('btn-reset-emblem');
+    const btnToggleMusic = document.getElementById('btn-toggle-music');
+
+    const sliceColors = [
+      '#f1c40f', '#e67e22', '#2ecc71', '#e74c3c',
+      '#1a237e', '#f39c12', '#d35400', '#27ae60',
+      '#c0392b', '#2980b9', '#8e44ad', '#f1c40f'
+    ];
+
+    const DEFAULT_ITEMS = "Nguyễn Tấn Hưng\nNguyễn Xuân Phương\nĐinh Nhật Minh\nNguyễn Ngọc Diệu\nĐặng Đình Ngọc\nLê Hoàng Phương\nTrần Quốc Nguyên\nNguyễn Thành Minh\nTăng Tấn Thạch\nNguyễn Viết Tiến\nPhan Trọng Thủy\nĐàm Đình Cường\nNguyễn Xuân Thọ\nĐồng Trinh Bảo\nHồ Nhật Thành";
+
+    let items = [];
+    let currentAngle = 0;
+    let isSpinning = false;
+    let spinHistory = [];
+    let musicEnabled = true;
+    let bgMusicInterval = null;
+
+    function formatVND(amount) {
+      return amount.toLocaleString('vi-VN') + 'vnđ';
+    }
+
+    function updateSelectedMoneyLabel() {
+      const val = parseInt(prizeSelect.value, 10) || 0;
+      selectedMoneyLabel.textContent = formatVND(val);
+    }
+
+    function safeGetStorage(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    function safeRemoveStorage(key) {
+      try { localStorage.removeItem(key); } catch (e) {}
+    }
+
+    function loadSavedData() {
+      const savedHistory = safeGetStorage('vqmm_history_v7');
+      if (savedHistory) {
+        try { spinHistory = JSON.parse(savedHistory); } catch (e) { spinHistory = []; }
+      }
+      updateStatsBadge();
+
+      const savedLogo = safeGetStorage('vqmm_logo_v7');
+      if (savedLogo) {
+        applyCustomLogo(savedLogo);
+      }
+    }
+
+    function triggerLogoUpload() {
+      logoFileInput.click();
+    }
+
+    logoFileInput.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const dataUrl = evt.target.result;
+        applyCustomLogo(dataUrl);
+        safeSetStorage('vqmm_logo_v7', dataUrl);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function applyCustomLogo(dataUrl) {
+      logoPreview.src = dataUrl;
+      logoPreview.style.display = 'block';
+      defaultEmblem.style.display = 'none';
+      btnResetEmblem.style.display = 'inline-block';
+    }
+
+    function resetToDefaultEmblem() {
+      logoPreview.src = '';
+      logoPreview.style.display = 'none';
+      defaultEmblem.style.display = 'block';
+      btnResetEmblem.style.display = 'none';
+      logoFileInput.value = '';
+      safeRemoveStorage('vqmm_logo_v7');
+    }
+
+    // --- HỆ THỐNG NHẠC GAMESHOW VUI NHỘN ---
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function toggleMusic() {
+      musicEnabled = !musicEnabled;
+      btnToggleMusic.textContent = musicEnabled ? '🔊 Nhạc: Bật' : '🔇 Nhạc: Tắt';
+      if (!musicEnabled) stopGameShowMusic();
+    }
+
+    function playNote(freq, duration, type = 'triangle', volume = 0.14, delay = 0) {
+      if (!musicEnabled) return;
+      try {
+        const ctxAudio = getAudioContext();
+        if (!ctxAudio) return;
+        const startTime = ctxAudio.currentTime + delay;
+        const osc = ctxAudio.createOscillator();
+        const gain = ctxAudio.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.linearRampToValueAtTime(volume, startTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+        osc.connect(gain);
+        gain.connect(ctxAudio.destination);
+        osc.start(startTime);
+        osc.stop(startTime + duration);
+      } catch (e) {}
+    }
+
+    function startGameShowMusic() {
+      if (!musicEnabled) return;
+      stopGameShowMusic();
+      const melody = [
+        523.25, 659.25, 783.99, 1046.50,
+        783.99, 659.25, 587.33, 698.46,
+        880.00, 1174.66, 880.00, 698.46,
+        783.99, 987.77, 1046.50, 783.99
+      ];
+      let step = 0;
+
+      const playStep = () => {
+        if (!isSpinning || !musicEnabled) {
+          stopGameShowMusic();
+          return;
+        }
+        const note = melody[step % melody.length];
+        playNote(note, 0.16, 'triangle', 0.15, 0);
+        if (step % 2 === 0) {
+          playNote(130.81, 0.12, 'sine', 0.18, 0);
+        }
+        step++;
+      };
+
+      playStep();
+      bgMusicInterval = setInterval(playStep, 165);
+    }
+
+    function stopGameShowMusic() {
+      if (bgMusicInterval) {
+        clearInterval(bgMusicInterval);
+        bgMusicInterval = null;
+      }
+    }
+
+    function playWinFanfare() {
+      if (!musicEnabled) return;
+      playNote(523.25, 0.14, 'square', 0.12, 0.00);
+      playNote(659.25, 0.14, 'square', 0.12, 0.12);
+      playNote(783.99, 0.14, 'square', 0.12, 0.24);
+      playNote(1046.50, 0.55, 'triangle', 0.22, 0.36);
+      playNote(783.99, 0.55, 'triangle', 0.15, 0.36);
+    }
+
+    // --- VẼ VÒNG QUAY ---
+    function getItems() {
+      return itemsInput.value
+        .split('\n')
+        .map(item => item.trim())
+        .filter(item => item !== '');
+    }
+
+    function drawWheel() {
+      items = getItems();
+      if (items.length === 0) items = ['Nhập dữ liệu'];
+
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      const outerRadius = 235;
+      const wheelRadius = 212;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, outerRadius, 0, 2 * Math.PI);
+      ctx.fillStyle = '#f1c40f';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#d35400';
+      ctx.stroke();
+
+      const numLights = 24;
+      for (let i = 0; i < numLights; i++) {
+        const lightAngle = (i * 2 * Math.PI) / numLights;
+        const lx = centerX + Math.cos(lightAngle) * (outerRadius - 11);
+        const ly = centerY + Math.sin(lightAngle) * (outerRadius - 11);
+        ctx.beginPath();
+        ctx.arc(lx, ly, 4.5, 0, 2 * Math.PI);
+        ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#e74c3c';
+        ctx.fill();
+      }
+
+      const arcSize = (2 * Math.PI) / items.length;
+
+      for (let i = 0; i < items.length; i++) {
+        const startAngle = currentAngle + i * arcSize;
+        const endAngle = startAngle + arcSize;
+        const bgColor = sliceColors[i % sliceColors.length];
+
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.arc(centerX, centerY, wheelRadius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = bgColor;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate(startAngle + arcSize / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = ['#f1c40f', '#2ecc71'].includes(bgColor) ? '#111111' : '#ffffff';
+
+        const fontSize = items.length > 20 ? 11 : items.length > 12 ? 13 : 15;
+        ctx.font = `bold ${fontSize}px sans-serif`;
+
+        let label = items[i];
+        if (label.length > 18) label = label.substring(0, 16) + '...';
+        ctx.fillText(label, wheelRadius - 16, fontSize / 3);
+        ctx.restore();
+      }
+    }
+
+    function spin() {
+      if (isSpinning) return;
+      items = getItems();
+      if (items.length < 2) {
+        alert('Vui lòng nhập ít nhất 2 lựa chọn để quay!');
+        return;
+      }
+
+      const currentBetValue = parseInt(prizeSelect.value, 10) || 10000;
+      isSpinning = true;
+      startGameShowMusic();
+
+      const spinDuration = 4600;
+      const extraSpins = (5 + Math.random() * 5) * 2 * Math.PI;
+      const startAngle = currentAngle;
+      const targetAngle = startAngle + extraSpins;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / spinDuration, 1);
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        currentAngle = startAngle + (targetAngle - startAngle) * easeOut;
+
+        drawWheel();
+
+        const arcSize = (2 * Math.PI) / items.length;
+        const normalizedAngle = (2 * Math.PI - (currentAngle % (2 * Math.PI))) % (2 * Math.PI);
+        const currentSlice = Math.floor(normalizedAngle / arcSize);
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          stopGameShowMusic();
+          playWinFanfare();
+          const winnerName = items[currentSlice];
+          recordWin(winnerName, currentBetValue);
+          showWinner(winnerName, currentBetValue);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    function recordWin(name, amount) {
+      spinHistory.push({ name: name, amount: amount, time: new Date().toLocaleTimeString('vi-VN') });
+      safeSetStorage('vqmm_history_v7', JSON.stringify(spinHistory));
+      updateStatsBadge();
+    }
+
+    function updateStatsBadge() {
+      totalSpinsBadge.textContent = spinHistory.length;
+    }
+
+    function showWinner(name, amount) {
+      winnerNameEl.textContent = name;
+      winnerPrizeTextEl.textContent = '+ ' + formatVND(amount);
+      modal.style.display = 'flex';
+    }
+
+    function closeModal() {
+      modal.style.display = 'none';
+    }
+
+    function resetNewSession() {
+      if (isSpinning) return;
+      if (spinHistory.length > 0 && !confirm('Bạn có chắc muốn làm mới toàn bộ kết quả và tiền thưởng về 0 không?')) {
+        return;
+      }
+      spinHistory = [];
+      safeRemoveStorage('vqmm_history_v7');
+      updateStatsBadge();
+      closeModal();
+      closeStatsModal();
+      closeRewardModal();
+    }
+
+    // --- BẢNG THỐNG KÊ SỐ LẦN TRÚNG (NÚT KẾT QUẢ) ---
+    function openStatsModal() {
+      const summaryEl = document.getElementById('top-winner-summary');
+      const listEl = document.getElementById('stats-list-container');
+      listEl.innerHTML = '';
+
+      if (spinHistory.length === 0) {
+        summaryEl.innerHTML = 'Chưa có lượt quay nào được ghi nhận.';
+        listEl.innerHTML = '<div style="padding:16px; text-align:center; color:#888;">Hãy bấm nút Quay để bắt đầu!</div>';
+        statsModal.style.display = 'flex';
+        return;
+      }
+
+      const counts = {};
+      spinHistory.forEach(entry => {
+        counts[entry.name] = (counts[entry.name] || 0) + 1;
+      });
+
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      const maxCount = sorted[0][1];
+      const topWinners = sorted.filter(item => item[1] === maxCount).map(item => item[0]);
+
+      summaryEl.innerHTML = `
+        <div>Tổng số lượt đã quay: <strong>${spinHistory.length}</strong></div>
+        <div style="margin-top:6px; color:#d35400; font-size:16px;">
+          👑 Trúng nhiều nhất: <strong>${topWinners.join(', ')}</strong> (${maxCount} lần)
+        </div>
+      `;
+
+      sorted.forEach(([name, count], idx) => {
+        const row = document.createElement('div');
+        row.className = 'stats-item' + (count === maxCount ? ' top-winner' : '');
+        const medal = idx === 0 ? '🥇 ' : idx === 1 ? '🥈 ' : idx === 2 ? '🥉 ' : `${idx + 1}. `;
+        row.innerHTML = `
+          <div class="stats-item-top">
+            <span>${medal}${name}</span>
+            <span class="badge-money" style="background:#e67e22;">${count} lần</span>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      statsModal.style.display = 'flex';
+    }
+
+    function closeStatsModal() {
+      statsModal.style.display = 'none';
+    }
+
+    // --- BẢNG TỔNG KẾT TIỀN THƯỞNG (NÚT PHẦN THƯỞNG) ---
+    function openRewardModal() {
+      const summaryEl = document.getElementById('top-money-summary');
+      const listEl = document.getElementById('reward-list-container');
+      listEl.innerHTML = '';
+
+      if (spinHistory.length === 0) {
+        summaryEl.innerHTML = 'Chưa có dữ liệu phần thưởng nào.';
+        listEl.innerHTML = '<div style="padding:16px; text-align:center; color:#888;">Chọn Giá trị và bấm Quay để tích lũy tiền thưởng!</div>';
+        rewardModal.style.display = 'flex';
+        return;
+      }
+
+      const moneyMap = {};
+      let grandTotal = 0;
+
+      spinHistory.forEach(entry => {
+        const amt = entry.amount || 0;
+        grandTotal += amt;
+        if (!moneyMap[entry.name]) {
+          moneyMap[entry.name] = { total: 0, prizes: [] };
+        }
+        moneyMap[entry.name].total += amt;
+        moneyMap[entry.name].prizes.push(amt);
+      });
+
+      const sorted = Object.entries(moneyMap).sort((a, b) => b[1].total - a[1].total);
+      const maxMoney = sorted[0][1].total;
+      const topEarners = sorted.filter(item => item[1].total === maxMoney).map(item => item[0]);
+
+      summaryEl.innerHTML = `
+        <div>Tổng tiền qua <strong>${spinHistory.length}</strong> lần quay: <strong style="color:#16a085;">${formatVND(grandTotal)}</strong></div>
+        <div style="margin-top:6px; color:#d35400; font-size:15px;">
+          💰 Nhận nhiều nhất: <strong>${topEarners.join(', ')}</strong> (${formatVND(maxMoney)})
+        </div>
+      `;
+
+      sorted.forEach(([name, data], idx) => {
+        const row = document.createElement('div');
+        row.className = 'stats-item' + (data.total === maxMoney ? ' top-winner' : '');
+        const medal = idx === 0 ? '🥇 ' : idx === 1 ? '🥈 ' : idx === 2 ? '🥉 ' : `${idx + 1}. `;
+        const breakdown = data.prizes.map(p => formatVND(p)).join(' + ');
+        row.innerHTML = `
+          <div class="stats-item-top">
+            <span>${medal}${name}</span>
+            <span class="badge-money">${formatVND(data.total)}</span>
+          </div>
+          <div class="stats-detail-sub">Trúng ${data.prizes.length} lần: ${breakdown}</div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      rewardModal.style.display = 'flex';
+    }
+
+    function closeRewardModal() {
+      rewardModal.style.display = 'none';
+    }
+
+    itemsInput.addEventListener('input', drawWheel);
+    spinBtn.addEventListener('click', spin);
+
+    if (!itemsInput.value.trim()) {
+      itemsInput.value = DEFAULT_ITEMS;
+    }
+    updateSelectedMoneyLabel();
+    loadSavedData();
+    drawWheel();
+  </script>
+</body>
+</html>
